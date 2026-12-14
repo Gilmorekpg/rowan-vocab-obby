@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Emery Test Prep">
+<title>Emery's Tuesday Test Prep Game</title>
+<style>
+  :root {
+    --bg: #fff7d6;
+    --card: #ffffff;
+    --ink: #2b2350;
+    --muted: #6b6490;
+    --accent: #7c4dff;
+    --accent-soft: #efe8ff;
+    --btn: #f1ecff;
+    --border: #c9bdf5;
+    --good: #1f9d55;
+    --good-deep: #146c3a;
+    --good-soft: #dff7e8;
+    --warn-soft: #fff0c2;
+    --track: #e6defc;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    background: linear-gradient(180deg, #fff3b0 0%, #ffe0f0 45%, #d9f1ff 100%);
+    background-attachment: fixed;
+    color: var(--ink);
+    min-height: 100vh;
+    padding: 16px 14px 40px;
+    display: flex; flex-direction: column; align-items: center;
+    -webkit-text-size-adjust: 100%;
+  }
+  .col { width: 100%; max-width: 560px; display: flex; flex-direction: column; gap: 14px; }
+  .center { text-align: center; }
+  .title { font-size: 36px; font-weight: 800; line-height: 1.1; color: #ff5fa2; text-shadow: 2px 2px 0 #fff; }
+  .subtitle { font-size: 28px; font-weight: 800; color: var(--accent); }
+  .tagline { font-size: 18px; color: var(--muted); margin-top: 4px; }
+  .pick { font-size: 20px; text-align: center; font-weight: 700; }
+  button { font-family: inherit; }
+  .kg-btn { touch-action: manipulation; cursor: pointer; -webkit-user-select: none; user-select: none; }
+  .kg-btn:active { transform: scale(.97); }
+  .big {
+    min-height: 72px; border-radius: 18px; border: 3px solid var(--accent);
+    background: var(--accent-soft); color: var(--ink); font-size: 24px; font-weight: 700;
+    padding: 12px 14px; width: 100%; line-height: 1.2;
+  }
+  .mode { text-align: left; min-height: 84px; box-shadow: 0 4px 0 rgba(124,77,255,.25); }
+  .mode .name { font-size: 25px; }
+  .mode .desc { font-size: 17px; font-weight: 500; color: var(--muted); }
+  .mode.ss { border-color: #ff8a3d; background: #fff1e3; box-shadow: 0 4px 0 rgba(255,138,61,.3); }
+  .mode.light { border-color: #3fb6d8; background: #e6f7fc; box-shadow: 0 4px 0 rgba(63,182,216,.3); }
+  .card { background: var(--card); border: 2px solid #e3dcfb; border-radius: 20px; padding: 18px; box-shadow: 0 3px 0 rgba(124,77,255,.12); }
+  .note { font-size: 16px; color: var(--muted); }
+  .top { display: flex; justify-content: space-between; align-items: center; font-size: 18px; font-weight: 700; }
+  .back { background: none; border: none; color: var(--muted); font-size: 17px; padding: 8px; min-height: 44px; }
+  .track { height: 14px; border-radius: 999px; background: var(--track); overflow: hidden; }
+  .fill { height: 100%; background: linear-gradient(90deg, #ff5fa2, #7c4dff); transition: width .3s ease; width: 0; }
+  .qmeta { text-align: center; font-size: 16px; color: var(--muted); }
+  .ask { font-size: 17px; color: var(--muted); margin-bottom: 6px; }
+  .prompt { font-size: 28px; font-weight: 800; line-height: 1.25; }
+  .opts { display: grid; gap: 12px; }
+  .opt { background: var(--btn); border-color: var(--border); box-shadow: 0 4px 0 rgba(124,77,255,.18); }
+  .opt.right { background: var(--good-soft); border-color: var(--good); color: var(--good-deep); }
+  .opt.wrong { background: #f4f4f6; border-color: #dcdce3; color: #a3a3ad; text-decoration: line-through; box-shadow: none; }
+  .opt:disabled { opacity: 1; }
+  .good { background: var(--good-soft); border-color: var(--good); }
+  .good .cheer { font-size: 26px; font-weight: 800; color: var(--good-deep); }
+  .bonus { font-size: 18px; font-weight: 700; }
+  .why { font-size: 20px; margin-top: 6px; }
+  .bad { background: var(--warn-soft); border-color: #f2c94c; }
+  .bad .almost { font-size: 22px; font-weight: 800; }
+  .hint { font-size: 19px; margin-top: 4px; }
+  .primary { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 4px 0 #5a2fd6; }
+  .secondary { background: #fff; border-color: #b9b0e0; color: var(--ink); }
+  .stats { display: flex; justify-content: space-around; text-align: center; }
+  .stats .n { font-size: 34px; font-weight: 800; }
+  .stats .l { font-size: 16px; color: var(--muted); }
+  .done-title { text-align: center; font-size: 36px; font-weight: 800; line-height: 1.15; color: #ff5fa2; }
+  @keyframes kgBounce { 0% { transform: scale(1); } 30% { transform: scale(1.07); } 55% { transform: scale(.97); } 100% { transform: scale(1); } }
+  @keyframes kgShake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+  .kg-bounce { animation: kgBounce .5s ease; }
+  .kg-shake { animation: kgShake .35s ease; }
+  @media (prefers-reduced-motion: reduce) { .kg-bounce, .kg-shake { animation: none; } }
+  @media (max-width: 380px) { .prompt { font-size: 24px; } .title { font-size: 30px; } }
+</style>
+</head>
+<body>
+<div class="col" id="app"></div>
+<script>
+"use strict";
+/* =====================================================================
+   QUESTIONS - edit this block to update the game.
+   Bank questions use: { prompt, answer, wrong: [..], hint, why }
+   Generated math questions are built by the functions below.
+   ===================================================================== */
+
+// Social Studies Lesson 5: A Tour of Florida - Ms. Martinelli's study guide (14 questions)
+var FL_BANK = [
+  { prompt: "One of the reasons people visit Everglades National Park is to see...",
+    answer: "More than 300 kinds of birds",
+    wrong: ["More than 300 kinds of monkeys", "Snow-covered mountains", "Volcanoes"],
+    hint: "The Everglades is a huge wetland full of wildlife that flies.",
+    why: "People visit Everglades National Park to see more than 300 kinds of birds." },
+  { prompt: "How did Kennedy Space Center help Florida's economy?",
+    answer: "It brought many jobs and tourists to Florida",
+    wrong: ["It made Florida's oranges grow faster", "It stopped people from moving to Florida", "It made beaches bigger"],
+    hint: "Think about work and visitors.",
+    why: "Kennedy Space Center brought many jobs and tourists to Florida." },
+  { prompt: "Which place in Florida is a center for Cuban American Culture?",
+    answer: "Little Havana",
+    wrong: ["Cape Canaveral", "Walt Disney World", "Miami"],
+    hint: "It is a neighborhood named after Cuba's capital city.",
+    why: "Little Havana is a center for Cuban American culture." },
+  { prompt: "The Europeans who first settled in Florida were from...",
+    answer: "Spain",
+    wrong: ["England", "France", "Portugal"],
+    hint: "They founded St. Augustine in 1565.",
+    why: "The Europeans who first settled in Florida were from Spain." },
+  { prompt: "In the early to mid-1700's, why was Florida a destination for people escaping slavery?",
+    answer: "They would be free in Florida",
+    wrong: ["They could find gold in Florida", "They wanted to work at the space center", "Florida had no rules about anything"],
+    hint: "Think about Fort Mose, a town for free African Americans.",
+    why: "People escaping slavery went to Florida because they would be free there." },
+  { prompt: "Which groups lived at San Luis de Talimali? ____ and ____",
+    answer: "Apalachee and Spanish",
+    wrong: ["Seminole and English", "Timucua and French", "Cuban and Spanish"],
+    hint: "A Native American group from the Tallahassee area and the Europeans who built a mission there.",
+    why: "The Apalachee and the Spanish lived at San Luis de Talimali." },
+  { prompt: "Which place in Florida contributes to the tourism industry?",
+    answer: "All of the above",
+    wrong: ["Everglades National Park", "Kennedy Space Center", "Walt Disney World"],
+    hint: "Do visitors like to go to each of these places?",
+    why: "Everglades National Park, Kennedy Space Center, and Walt Disney World all bring tourists to Florida, so the answer is all of the above." },
+  { prompt: "Why is Florida a leading citrus-producing state?",
+    answer: "Florida has a warm climate.",
+    wrong: ["Florida has cold, snowy winters.", "Florida has very dry desert land.", "Florida has tall mountains."],
+    hint: "Oranges like sunshine and warmth.",
+    why: "Florida is a leading citrus-producing state because Florida has a warm climate." },
+  { prompt: "What feature is shared by San Luis de Talimali and the Castillo de San Marcos?",
+    answer: "Spanish Settlement",
+    wrong: ["English settlement", "African American Settlement", "Puerto Rican Settlement"],
+    hint: "Which European country built both of these places?",
+    why: "San Luis de Talimali and the Castillo de San Marcos were both Spanish settlements." },
+  { prompt: "The business of providing services to people who are traveling for fun is called ____",
+    answer: "tourism",
+    wrong: ["farming", "fishing", "trading"],
+    hint: "The word starts with \"tour.\"",
+    why: "The business of providing services to people who are traveling for fun is called tourism." },
+  { prompt: "At which site you would most likely learn about the space shuttle program?",
+    answer: "Kennedy Space Center",
+    wrong: ["Little Havana", "Fort Mose Historic Park", "Everglades National Park"],
+    hint: "Rockets launch from here.",
+    why: "You would learn about the space shuttle program at Kennedy Space Center." },
+  { prompt: "Which site would you visit to see examples of Cuban American heritage?",
+    answer: "Little Havana",
+    wrong: ["Kennedy Space Center", "Fort Mose Historic Park", "Castillo de San Marcos"],
+    hint: "It is in Miami.",
+    why: "You would visit Little Havana to see examples of Cuban American heritage." },
+  { prompt: "Which site would you visit to learn about African American history?",
+    answer: "Fort Mose Historic Park",
+    wrong: ["Little Havana", "Kennedy Space Center", "Walt Disney World"],
+    hint: "It was a town near St. Augustine for free African Americans.",
+    why: "You would visit Fort Mose Historic Park to learn about African American history." },
+  { prompt: "Which site would you visit to learn about plants and animals in Florida?",
+    answer: "Everglades National Park",
+    wrong: ["Little Havana", "Kennedy Space Center", "Fort Mose Historic Park"],
+    hint: "It is a huge wetland called the River of Grass.",
+    why: "You would visit Everglades National Park to learn about plants and animals in Florida." }
+];
+
+// Optional fixed math questions from a study guide can be added here later.
+// Each item: { label: "Divisibility", ask: "Use the divisibility rules.", prompt: "...", answer: "...", wrong: ["..."], hint: "...", why: "..." }
+var MATH_EXTRA = [];
+
+/* ===================== helpers ===================== */
+function rnd(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+function shuffle(arr) {
+  var a = arr.slice();
+  for (var i = a.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function numOptions(answer, candidates) {
+  var seen = [answer], out = [answer];
+  shuffle(candidates).forEach(function (c) {
+    if (c > 0 && seen.indexOf(c) < 0 && out.length < 4) { seen.push(c); out.push(c); }
+  });
+  var k = 1;
+  while (out.length < 4) {
+    var c = answer + k * 3;
+    if (c > 0 && seen.indexOf(c) < 0) { seen.push(c); out.push(c); }
+    k++;
+  }
+  return shuffle(out).map(String);
+}
+function build(gens, count) {
+  var out = [], seen = [], tries = 0;
+  while (out.length < count && tries < 400) {
+    tries++;
+    var q = pick(gens)();
+    if (seen.indexOf(q.prompt) >= 0) continue;
+    seen.push(q.prompt);
+    out.push(q);
+  }
+  return out;
+}
+function fromBank(item, label, ask) {
+  return {
+    label: label, ask: ask, prompt: item.prompt,
+    options: shuffle([item.answer].concat(item.wrong)),
+    answer: item.answer, hint: item.hint, why: item.why
+  };
+}
+var CHEERS = ["Awesome!", "You got it!", "Super!", "Great job!", "Way to go!", "Nice thinking!"];
+
+var TITLE = "Emery's Tuesday";
+var SUBTITLE = "Test Prep Game";
+var TAGLINE = "Math Topic 7 and Florida Social Studies";
+var NOTE = "Tuesday Dec 15: Math Topic 7 unit test (Number Patterns, Factors, and Divisibility) and Social Studies Lesson 5 test (A Tour of Florida). The Florida game uses Ms. Martinelli's 14 study-guide questions. The math games focus on the planner lessons: 7-5 divisibility rules for 2, 5, and 10; 7-6 rules for 3 and 9; 7-7 prime and composite numbers. Factors, multiples, and patterns are lighter review rounds.";
+
+/* ===================== math generators ===================== */
+function divisors(n) { var out = []; for (var i = 1; i <= n; i++) if (n % i === 0) out.push(i); return out; }
+var NUMS = [12, 16, 18, 20, 24, 28, 30, 32, 36, 40, 42, 45, 48, 54, 56, 60];
+
+function genFactor() {
+  var n = pick(NUMS);
+  var facs = divisors(n).filter(function (f) { return f > 1 && f < n; });
+  var ans = pick(facs);
+  var non = [];
+  for (var i = 2; i < n; i++) if (n % i !== 0) non.push(i);
+  return {
+    label: "Factors", ask: "Pick the factor.", prompt: "Which number is a factor of " + n + "?",
+    options: numOptions(ans, non), answer: String(ans),
+    hint: "A factor divides evenly into the number with nothing left over.",
+    why: n + " / " + ans + " = " + (n / ans) + " with nothing left over, so " + ans + " is a factor of " + n + "."
+  };
+}
+function genNotFactor() {
+  var n = pick(NUMS);
+  var facs = shuffle(divisors(n).filter(function (f) { return f > 1 && f < n; })).slice(0, 3);
+  var non = [];
+  for (var i = 3; i < n; i++) if (n % i !== 0) non.push(i);
+  var ans = pick(non);
+  return {
+    label: "Factors", ask: "Find the odd one out.", prompt: "Which number is NOT a factor of " + n + "?",
+    options: shuffle(facs.map(String).concat([String(ans)])), answer: String(ans),
+    hint: "Three of these divide evenly into " + n + ". Find the one that leaves a remainder.",
+    why: ans + " does not divide " + n + " evenly, so it is not a factor. The other three are factors."
+  };
+}
+function genPair() {
+  var a = rnd(2, 9), b = rnd(3, 12), n = a * b;
+  return {
+    label: "Factor pairs", ask: "Finish the factor pair.", prompt: a + " x ___ = " + n,
+    options: numOptions(b, [b + 1, b - 1, b + 2, b - 2, a, n - a]), answer: String(b),
+    hint: "How many " + a + "s make " + n + "? Try dividing " + n + " by " + a + ".",
+    why: a + " x " + b + " = " + n + ", so " + a + " and " + b + " are a factor pair of " + n + "."
+  };
+}
+function genMultiple() {
+  var k = rnd(3, 9), r = rnd(3, 12), ans = k * r, cands = [];
+  [-2, -1, 1, 2, k - 1, k + 1, -k + 1, -k - 1].forEach(function (d) {
+    var c = ans + d;
+    if (c % k !== 0) cands.push(c);
+  });
+  return {
+    label: "Multiples", ask: "Pick the multiple.", prompt: "Which number is a multiple of " + k + "?",
+    options: numOptions(ans, cands), answer: String(ans),
+    hint: "Count by " + k + "s: " + k + ", " + 2 * k + ", " + 3 * k + ", " + 4 * k + "...",
+    why: ans + " = " + k + " x " + r + ", so it is a multiple of " + k + "."
+  };
+}
+var PRIMES = [11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47];
+var COMPS = [21, 27, 33, 39, 45, 49, 51, 55, 57, 63, 65, 77];
+function genPrime() {
+  var isPrime = Math.random() < 0.5;
+  var n = isPrime ? pick(PRIMES) : pick(COMPS);
+  var f = 2;
+  while (n % f !== 0) f++;
+  return {
+    label: "Prime or composite", ask: "Prime or composite?", prompt: "Is " + n + " prime or composite?",
+    options: ["Prime", "Composite"], answer: isPrime ? "Prime" : "Composite",
+    hint: "A prime number has exactly two factors: 1 and itself. Can any other number divide it evenly?",
+    why: isPrime ? n + " has only two factors, 1 and " + n + ", so it is prime." : n + " has more than two factors. For example, " + f + " x " + (n / f) + " = " + n + ", so it is composite."
+  };
+}
+// Which number is prime / which is composite, from a list of 4
+function genPrimePick() {
+  var wantPrime = Math.random() < 0.5;
+  var ans = wantPrime ? pick(PRIMES) : pick(COMPS);
+  var others = shuffle(wantPrime ? COMPS : PRIMES).slice(0, 3);
+  return {
+    label: "Prime or composite", ask: wantPrime ? "Find the prime." : "Find the composite.",
+    prompt: wantPrime ? "Which number is prime?" : "Which number is composite?",
+    options: shuffle([ans].concat(others)).map(String), answer: String(ans),
+    hint: wantPrime ? "A prime number has exactly two factors: 1 and itself. Check each number." : "A composite number has more than two factors. Look for one you can split into factors.",
+    why: wantPrime ? ans + " has only two factors, 1 and " + ans + ", so it is prime." : ans + " has more than two factors, so it is composite. The other three are prime."
+  };
+}
+function digitSum(n) { return String(n).split("").reduce(function (s, c) { return s + Number(c); }, 0); }
+function makeDivis(ds) {
+  return function () {
+    var d = pick(ds);
+    var yes = Math.random() < 0.5;
+    var n = rnd(100, 999);
+    if (yes) n = d * rnd(Math.ceil(100 / d), Math.floor(999 / d));
+    else while (n % d === 0) n = rnd(100, 999);
+    var last = n % 10, s = digitSum(n), hint = "", why = "";
+    if (d === 2) { hint = "Even numbers end in 0, 2, 4, 6, or 8."; why = "The last digit is " + last + ", which is " + (yes ? "even" : "odd") + ", so " + n + " is " + (yes ? "" : "not ") + "divisible by 2."; }
+    else if (d === 5) { hint = "Numbers divisible by 5 end in 0 or 5."; why = "The last digit is " + last + ", so " + n + " is " + (yes ? "" : "not ") + "divisible by 5."; }
+    else if (d === 10) { hint = "Numbers divisible by 10 end in 0."; why = "The last digit is " + last + ", so " + n + " is " + (yes ? "" : "not ") + "divisible by 10."; }
+    else if (d === 3) { hint = "Add the digits. If the sum is divisible by 3, so is the number."; why = "The digits add up to " + s + ", which is " + (yes ? "" : "not ") + "divisible by 3, so " + n + " is " + (yes ? "" : "not ") + "divisible by 3."; }
+    else { hint = "Add the digits. If the sum is divisible by 9, so is the number."; why = "The digits add up to " + s + ", which is " + (yes ? "" : "not ") + "divisible by 9, so " + n + " is " + (yes ? "" : "not ") + "divisible by 9."; }
+    return { label: "Divisibility by " + d, ask: "Use the divisibility rules.", prompt: "Is " + n + " divisible by " + d + "?", options: ["Yes", "No"], answer: yes ? "Yes" : "No", hint: hint, why: why };
+  };
+}
+var genDivis2510 = makeDivis([2, 5, 10]);
+var genDivis39 = makeDivis([3, 9]);
+var genDivisAll = makeDivis([2, 3, 5, 9, 10]);
+
+function genPattern() {
+  var up = Math.random() < 0.75;
+  var d = rnd(3, 12);
+  var start = up ? rnd(2, 25) : rnd(70, 99);
+  var seq = [];
+  for (var i = 0; i < 5; i++) seq.push(up ? start + d * i : start - d * i);
+  if (Math.random() < 0.5) {
+    var ans = seq[4];
+    return {
+      label: "Number patterns", ask: "What comes next?", prompt: seq.slice(0, 4).join(", ") + ", ___",
+      options: numOptions(ans, [ans + 1, ans - 1, ans + 2, ans - 2, ans + d, ans - d]), answer: String(ans),
+      hint: "Look at how much the numbers change from one to the next.",
+      why: "The rule is " + (up ? "add " : "subtract ") + d + ". " + seq[3] + (up ? " + " : " - ") + d + " = " + ans + "."
+    };
+  }
+  var word = up ? "Add " : "Subtract ", other = up ? "Subtract " : "Add ";
+  var a2 = word + d;
+  var opts = [a2, word + (d + 1), word + (d > 3 ? d - 1 : d + 2), other + d];
+  return {
+    label: "Number patterns", ask: "What is the rule?", prompt: seq.slice(0, 5).join(", ") + "...",
+    options: shuffle(opts), answer: a2,
+    hint: "Subtract the first number from the second. Does it go up or down?",
+    why: "Each number is " + d + (up ? " more" : " less") + " than the one before it, so the rule is: " + a2 + "."
+  };
+}
+
+function flRound() { return FL_BANK.map(function (it) { return fromBank(it, "Florida", "A Tour of Florida"); }); }
+function withExtras(qs) { return qs.concat(MATH_EXTRA.map(function (it) { return fromBank(it, it.label || "Math", it.ask || "Solve it."); })); }
+
+var MODES = [
+  { id: "d2510", name: "Lesson 7-5: Divisible by 2, 5, 10", desc: "Use the last digit rules.", count: 10, cls: "", gen: function () { return withExtras(build([genDivis2510], 10)); } },
+  { id: "d39", name: "Lesson 7-6: Divisible by 3 and 9", desc: "Add the digits.", count: 10, cls: "", gen: function () { return withExtras(build([genDivis39], 10)); } },
+  { id: "prime", name: "Lesson 7-7: Prime or Composite", desc: "Is it prime? Is it composite?", count: 10, cls: "", gen: function () { return withExtras(build([genPrime, genPrime, genPrimePick], 10)); } },
+  { id: "mix", name: "Topic 7 Mega Mix", desc: "Mostly 7-5, 7-6, and 7-7, plus some factors and patterns.", count: 12, cls: "", gen: function () { return withExtras(build([genDivis2510, genDivis2510, genDivis39, genDivis39, genPrime, genPrimePick, genFactor, genMultiple, genPattern], 12)); } },
+  { id: "factors", name: "Factors and Multiples", desc: "Lighter review: factors, factor pairs, and multiples.", count: 8, cls: "light", gen: function () { return build([genFactor, genFactor, genNotFactor, genPair, genMultiple, genMultiple], 8); } },
+  { id: "pattern", name: "Number Patterns", desc: "Lighter review: find the rule or what comes next.", count: 6, cls: "light", gen: function () { return build([genPattern], 6); } },
+  { id: "fl", name: "A Tour of Florida", desc: "All 14 study-guide questions from Ms. Martinelli.", count: 14, cls: "ss", gen: flRound },
+  { id: "both", name: "Tuesday Challenge", desc: "Math mix plus all 14 Florida questions.", count: 26, cls: "ss", gen: function () { return MODES[3].gen().concat(flRound()); } }
+];
+
+/* ===================== game state ===================== */
+var S = { screen: "home", mode: MODES[0], round: [], idx: 0, picked: null, wrong: [], solved: false,
+  score: 0, streak: 0, bestStreak: 0, firstTry: 0, missed: [], cheer: CHEERS[0], bonus: 0 };
+var app = document.getElementById("app");
+
+function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+
+function start(m) {
+  S.mode = m; S.round = m.gen(); S.idx = 0; S.picked = null; S.wrong = []; S.solved = false;
+  S.score = 0; S.streak = 0; S.bestStreak = 0; S.firstTry = 0; S.missed = []; S.screen = "play";
+  render();
+}
+function pickOpt(opt) {
+  var q = S.round[S.idx];
+  if (S.solved || S.wrong.indexOf(opt) >= 0) return;
+  S.picked = opt;
+  if (opt === q.answer) {
+    S.solved = true;
+    S.cheer = pick(CHEERS);
+    if (S.wrong.length === 0) {
+      S.streak++;
+      S.bestStreak = Math.max(S.bestStreak, S.streak);
+      S.firstTry++;
+      S.bonus = 10 + (S.streak >= 3 ? 5 : 0);
+      S.score += S.bonus;
+    } else {
+      S.score += 5;
+    }
+  } else {
+    S.wrong.push(opt);
+    if (S.wrong.length === 1 && S.missed.indexOf(q.label) < 0) S.missed.push(q.label);
+    S.streak = 0;
+  }
+  render();
+}
+function next() {
+  if (S.idx + 1 >= S.round.length) { S.screen = "done"; render(); return; }
+  S.idx++; S.picked = null; S.wrong = []; S.solved = false;
+  render();
+}
+function goHome() { S.screen = "home"; render(); }
+
+/* ===================== render ===================== */
+function render() {
+  if (S.screen === "home") return renderHome();
+  if (S.screen === "done") return renderDone();
+  renderPlay();
+}
+function renderHome() {
+  var h = '<div class="center"><div class="title">' + esc(TITLE) + '</div><div class="subtitle">' + esc(SUBTITLE) + '</div><div class="tagline">' + esc(TAGLINE) + '</div></div>';
+  h += '<div class="pick">Pick a game!</div>';
+  MODES.forEach(function (m, i) {
+    h += '<button class="kg-btn big mode ' + m.cls + '" data-mode="' + i + '"><div class="name">' + esc(m.name) + '</div><div class="desc">' + esc(m.desc) + '</div></button>';
+  });
+  h += '<div class="card note"><b>Grown-up note:</b> ' + esc(NOTE) + '</div>';
+  app.innerHTML = h;
+  Array.prototype.forEach.call(app.querySelectorAll("[data-mode]"), function (b) {
+    b.onclick = function () { start(MODES[Number(b.getAttribute("data-mode"))]); };
+  });
+  window.scrollTo(0, 0);
+}
+function renderDone() {
+  var total = S.round.length || S.mode.count;
+  var pct = Math.round((S.firstTry / total) * 100);
+  var h = '<div class="done-title kg-bounce">' + (pct >= 80 ? "You are ready!" : "Nice practice!") + '</div>';
+  h += '<div class="card"><div class="stats">';
+  h += '<div><div class="n">' + S.score + '</div><div class="l">Points</div></div>';
+  h += '<div><div class="n">' + S.firstTry + '/' + total + '</div><div class="l">First try</div></div>';
+  h += '<div><div class="n">' + S.bestStreak + '</div><div class="l">Best streak</div></div></div>';
+  h += '<div class="center" style="font-size:18px;margin-top:10px">' + (pct === 100 ? "Perfect round!" : pct >= 75 ? "Great work!" : "Good practice! Play again to get even stronger.") + '</div>';
+  if (S.missed.length > 0) {
+    h += '<div class="center" style="font-size:17px;margin-top:8px;color:var(--muted)">Practice a little more:</div><ul style="font-size:17px;color:var(--muted);margin:6px 0 0">';
+    S.missed.forEach(function (m) { h += '<li>' + esc(m) + '</li>'; });
+    h += '</ul>';
+  }
+  h += '</div>';
+  h += '<button class="kg-btn big primary" id="again">Play again</button>';
+  h += '<button class="kg-btn big secondary" id="home">Pick another game</button>';
+  app.innerHTML = h;
+  document.getElementById("again").onclick = function () { start(S.mode); };
+  document.getElementById("home").onclick = goHome;
+  window.scrollTo(0, 0);
+}
+function renderPlay() {
+  var q = S.round[S.idx];
+  var total = S.round.length || S.mode.count;
+  var progress = ((S.idx + (S.solved ? 1 : 0)) / total) * 100;
+  var h = '<div class="top"><button class="kg-btn back" id="back">&lt; Games</button><div>Points: ' + S.score + '</div><div>Streak: ' + S.streak + '</div></div>';
+  h += '<div class="track" aria-label="progress"><div class="fill" style="width:' + progress + '%"></div></div>';
+  h += '<div class="qmeta">' + esc(q.label) + ' - Question ' + (S.idx + 1) + ' of ' + total + '</div>';
+  h += '<div class="card center"><div class="ask">' + esc(q.ask) + '</div><div class="prompt">' + esc(q.prompt) + '</div></div>';
+  var short = q.options.every(function (o) { return o.length <= 14; });
+  h += '<div class="opts" style="grid-template-columns:' + (short ? "1fr 1fr" : "1fr") + '">';
+  q.options.forEach(function (opt) {
+    var isWrong = S.wrong.indexOf(opt) >= 0;
+    var isRight = S.solved && opt === q.answer;
+    var cls = "kg-btn big opt" + (isRight ? " right kg-bounce" : "") + (isWrong ? " wrong" : "") + (isWrong && S.picked === opt ? " kg-shake" : "");
+    var fs = opt.length > 22 ? 20 : opt.length > 12 ? 22 : 26;
+    h += '<button class="' + cls + '" data-opt="' + esc(opt) + '"' + (isWrong ? " disabled" : "") + ' style="min-height:' + (short ? 84 : 68) + 'px;font-size:' + fs + 'px">' + esc(opt) + '</button>';
+  });
+  h += '</div>';
+  if (S.solved) {
+    h += '<div class="card good kg-bounce"><div class="cheer">' + esc(S.cheer) + ' ' + (S.wrong.length === 0 ? "+" + S.bonus : "+5") + '</div>';
+    if (S.streak >= 3 && S.wrong.length === 0) h += '<div class="bonus">' + S.streak + ' in a row! Bonus!</div>';
+    h += '<div class="why">' + esc(q.why) + '</div></div>';
+    h += '<button class="kg-btn big primary" id="next">' + (S.idx + 1 >= total ? "See my score" : "Next") + '</button>';
+  } else if (S.wrong.length > 0) {
+    h += '<div class="card bad"><div class="almost">Almost! Try again.</div><div class="hint">Hint: ' + esc(q.hint) + '</div></div>';
+  }
+  app.innerHTML = h;
+  document.getElementById("back").onclick = goHome;
+  Array.prototype.forEach.call(app.querySelectorAll("[data-opt]"), function (b) {
+    b.onclick = function () { pickOpt(b.getAttribute("data-opt")); };
+  });
+  var nb = document.getElementById("next");
+  if (nb) nb.onclick = next;
+}
+render();
+</script>
+</body>
+</html>
